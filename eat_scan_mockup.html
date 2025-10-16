@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Eat&Scan — Makieta aplikacji</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#ffffff;--accent:#2b8aef;--muted:#7b7f87}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{margin:0;background:var(--bg);color:#111}
+    header{background:linear-gradient(90deg,#ffffffcc, #f0f6ff);padding:18px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 0 rgba(16,24,40,0.04)}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#6ec1ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .search{flex:1;display:flex}
+    .search input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid #e6e9ee}
+    .container{display:grid;grid-template-columns:280px 1fr 360px;gap:20px;padding:22px}
+    /* left menu */
+    nav.card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+    nav .section{margin-bottom:12px}
+    nav h3{margin:0 0 10px 0;font-size:14px;color:var(--muted)}
+    nav ul{list-style:none;padding:0;margin:0}
+    nav li{padding:10px;border-radius:8px;display:flex;align-items:center;gap:10px;color:#222;cursor:pointer}
+    nav li.active{background:#f0f8ff;color:var(--accent);font-weight:600}
+    /* middle */
+    main{min-height:70vh}
+    .hero{background:linear-gradient(180deg,#fff,#fbfdff);padding:18px;border-radius:12px;display:flex;gap:18px;align-items:center}
+    .hero .info{flex:1}
+    .hero h1{margin:0;font-size:20px}
+    .hero p{margin:6px 0;color:var(--muted)}
+    .scan-card{width:240px;padding:12px;border-radius:10px;background:#fff;box-shadow:0 6px 18px rgba(16,24,40,0.04);text-align:center}
+    .scan-btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+    .product-img{width:72px;height:72px;border-radius:8px;background:#f2f6fb;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #e6eefc;font-size:13px}
+    /* right */
+    aside .card{position:sticky;top:22px}
+    .switch{display:flex;gap:8px;flex-wrap:wrap}
+    .switch label{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;border:1px solid #eef2f7;cursor:pointer}
+    .result-yes{color:green;font-weight:700}
+    .result-no{color:#d04b4b;font-weight:700}
+    footer{padding:18px 22px;color:var(--muted);font-size:13px}
+    /* small */
+    @media (max-width:1000px){.container{grid-template-columns:1fr;padding:14px}aside{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">E&S</div>
+      <div>
+        <div style="font-weight:700">Eat&Scan</div>
+        <div style="font-size:12px;color:var(--muted)">Sprawdź skład i dopasuj do diety</div>
+      </div>
+    </div>
+    <div class="search">
+      <input id="globalSearch" placeholder="Wyszukaj produkt, przepis lub składnik...">
+    </div>
+    <div style="width:44px;height:44px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center">👤</div>
+  </header>
+
+  <div class="container">
+    <nav class="card">
+      <div class="section">
+        <h3>Menu</h3>
+        <ul>
+          <li class="active" onclick="navigate('home')">Dla Ciebie</li>
+          <li onclick="navigate('scan')">Skanuj produkt</li>
+          <li onclick="navigate('diety')">Diety</li>
+          <li onclick="navigate('przepisy')">Przepisy</li>
+          <li onclick="navigate('zakupy')">Zakupy</li>
+        </ul>
+      </div>
+      <div class="section">
+        <h3>Filtry diety</h3>
+        <div class="switch">
+          <label><input type="checkbox" id="dietGluten"> Bezglutenowa</label>
+          <label><input type="checkbox" id="dietLactose"> Bezlaktazowa</label>
+          <label><input type="checkbox" id="dietDairy"> Bezmleczna</label>
+          <label><input type="checkbox" id="dietSugar"> Bezcukrowa</label>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Twoje statystyki</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1">
+            <div style="font-size:12px;color:var(--muted)">Kalorie dzisiaj</div>
+            <div style="font-weight:700">1 420 kcal</div>
+          </div>
+          <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(180deg,#fff,#f7fbff);display:flex;align-items:center;justify-content:center;font-weight:700">🏃‍♀️</div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section id="homeView">
+        <div class="hero card">
+          <div class="info">
+            <h1>Możesz to zjeść — natychmiast po zeskanowaniu</h1>
+            <p>Aplikacja informuje, czy przy Twojej diecie produkt jest dozwolony, podpowiada przepisy i pokazuje czytelny skład.</p>
+            <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+              <a class="scan-btn" onclick="navigate('scan')">Skanuj teraz</a>
+              <a style="padding:10px 14px;border-radius:10px;border:1px solid #e6eefc;text-decoration:none;cursor:pointer;">Przeglądaj przepisy</a>
+            </div>
+          </div>
+          <div class="scan-card">
+            <div style="font-size:12px;color:var(--muted)">Szybki skaner</div>
+            <div style="margin:10px 0">📷</div>
+            <div style="font-size:12px">Wklej skład lub wybierz produkt</div>
+            <input id="quickInput" placeholder="np. mąka, mleko, cukier" style="width:100%;padding:8px;margin-top:8px;border-radius:8px;border:1px solid #eef2f7">
+            <div style="margin-top:8px"><button class="scan-btn" style="width:100%" onclick="scanText()">Sprawdź</button></div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:18px">
+          <div class="card">
+            <h3>Polecamy</h3>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+              <div class="product-img">🥣</div>
+              <div>
+                <div style="font-weight:700">Owsianka z owocami</div>
+                <div style="font-size:13px;color:var(--muted)">Szybki posiłek na śniadanie</div>
+              </div>
+              <div style="margin-left:auto"><span class="pill">400 kcal</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Twoje diety</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:44px;height:44px;border-radius:8px;background:#fff;border:1px solid #eef2f7;display:flex;align-items:center;justify-content:center">🍽️</div>
+                <div>
+                  <div style="font-weight:700">Dieta bez laktozy</div>
+                  <div style="font-size:13px;color:var(--muted)">Nietolerancja laktozy</div>
+                </div>
+                <div style="margin-left:auto"><button onclick="editDiet()" style="padding:6px 10px;border-radius:8px;border:1px solid #eef2f7">Edytuj</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scanView" style="display:none">
+        <div class="card">
+          <h2>Skan produktu</h2>
+          <p style="color:var(--muted)">Wklej skład produktu lub wybierz przykład, aby zobaczyć, jak aplikacja analizuje skład.</p>
+          <textarea id="ingredientInput" placeholder="np. Skład: woda, cukier, mleko, mąka pszenna, sól" style="width:100%;height:120px;padding:10px;border-radius:10px;border:1px solid #eef2f7;margin-top:10px"></textarea>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="scan-btn" onclick="analyzeIngredients()">Przeanalizuj skład</button>
+            <select id="examples" onchange="loadExample(this.value)" style="padding:8px;border-radius:8px;border:1px solid #eef2f7">
+              <option value="">Wybierz przykład</option>
+              <option value="mleczny">Baton czekoladowy (z mlekiem)</option>
+              <option value="bezmleczny">Chipsy ziemniaczane (bez mleka)</option>
+              <option value="gluten">Chleb pszenny</option>
+            </select>
+          </div>
+
+          <div id="analysisResult" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section id="dietyView" style="display:none">
+        <div class="card">
+          <h2>Ustawienia diety i alergii</h2>
+          <p style="color:var(--muted)">Zaznacz, czego unikasz — aplikacja będzie to uwzględniać podczas skanowania.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <label><input type="checkbox" id="setGluten"> Bezglutenowa</label>
+            <label><input type="checkbox" id="setLactose"> Bezlaktazowa</label>
+            <label><input type="checkbox" id="setDairy"> Bezmleczna</label>
+            <label><input type="checkbox" id="setSugar"> Bezcukrowa</label>
+            <label><input type="checkbox" id="setLowFat"> Niskotłuszczowa</label>
+          </div>
+          <div style="margin-top:12px"><button class="scan-btn" onclick="saveDietSettings()">Zapisz ustawienia</button></div>
+        </div>
+      </section>
+
+    </main>
+
+    <aside>
+      <div class="card">
+        <h3>Podpowiedź</h3>
+        <p style="color:var(--muted)">Aplikacja pokaże czy produkt jest zgodny z Twoją aktualną dietą oraz wskaże które składniki są problematyczne.</p>
+        <hr style="margin:10px 0;border:none;border-top:1px solid #f0f3f8">
+        <div>
+          <div style="font-size:13px;color:var(--muted)">Ostatnio sprawdzone</div>
+          <ul style="padding-left:18px">
+            <li>Jogurt naturalny — <span class="result-no">NIE</span></li>
+            <li>Chleb bezglutenowy — <span class="result-yes">TAK</span></li>
+            <li>Sałatka owocowa — <span class="result-yes">TAK</span></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Makieta aplikacji Eat&Scan — Gabriela Kras, Dominika Browarczyk, Marta Cejnowa
+  </footer>
+
+  <script>
+    function navigate(view){
+      document.querySelectorAll('main section').forEach(s=>s.style.display='none');
+      if(view==='home') document.getElementById('homeView').style.display='block';
+      if(view==='scan') document.getElementById('scanView').style.display='block';
+      if(view==='diety') document.getElementById('dietyView').style.display='block';
+      if(view==='przepisy') alert('Sekcja przepisy — tutaj możesz dodać listę przepisów.');
+      if(view==='zakupy') alert('Sekcja zakupy — tutaj możesz dodać listę zakupów.');
+    }
+
+    function loadExample(v){
+      const input = document.getElementById('ingredientInput');
+      if(v==='mleczny') input.value = 'Skład: cukier, tłuszcz roślinny, mleko w proszku, emulgator (lecytyna), sól';
+      if(v==='bezmleczny') input.value = 'Skład: ziemniaki, olej roślinny, sól, skrobia modyfikowana';
+      if(v==='gluten') input.value = 'Skład: mąka pszenna, woda, drożdże, sól';
+    }
+
+    function scanText(){
+      const t = document.getElementById('quickInput').value.trim();
+      if(!t) return alert('Wpisz skład lub nazwę produktu.');
+      document.getElementById('ingredientInput').value = 'Skład: ' + t;
+      navigate('scan');
+      analyzeIngredients();
+    }
+
+    function analyzeIngredients(){
+      const raw = document.getElementById('ingredientInput').value.toLowerCase();
+      const result = document.getElementById('analysisResult');
+      if(!raw.trim()){ result.innerHTML='<div style="color:var(--muted)">Wklej skład produktu, aby go przeanalizować.</div>'; return }
+
+      // proste reguły analizy (mock)
+      const problems = [];
+      const allowed = [];
+      const userAvoid = {
+        gluten: document.getElementById('setGluten').checked || document.getElementById('dietGluten').checked,
+        lactose: document.getElementById('setLactose').checked || document.getElementById('dietLactose').checked,
+        dairy: document.getElementById('setDairy').checked || document.getElementById('dietDairy').checked,
+        sugar: document.getElementById('setSugar').checked || document.getElementById('dietSugar').checked
+      }
+
+      if(/mleko|mleczna|mleko w proszku|jogurt|ser|laktoza/.test(raw)){
+        problems.push('zawiera produkty mleczne');
+        if(userAvoid.lactose || userAvoid.dairy) problems.push('konflikt z Twoją dietą: laktoza/mleko');
+      }
+      if(/mąka pszenna|pszenna|gluten|pszenica|krakersy/.test(raw)){
+        problems.push('zawiera gluten');
+        if(userAvoid.gluten) problems.push('konflikt z Twoją dietą: gluten');
+      }
+      if(/cukier|sacharoza|glukoza|syrop|sirup/.test(raw)){
+        problems.push('zawiera cukier');
+        if(userAvoid.sugar) problems.push('konflikt z Twoją dietą: cukier');
+      }
+
+      // result summary
+      let html = '<div style="display:flex;gap:12px;align-items:center">';
+      html += '<div style="width:84px;height:84px;border-radius:12px;background:#fbfbfe;display:flex;align-items:center;justify-content:center">📦</div>';
+      html += '<div>';
+      html += '<div style="font-weight:700">Wynik analizy</div>';
+      if(problems.length===0) html += '<div style="color:green;margin-top:6px;font-weight:700">Możesz to zjeść — brak konfliktów z Twoją dietą</div>';
+      else html += '<div style="color:#d04b4b;margin-top:6px;font-weight:700">Uwaga — znaleziono potencjalne problemy</div>';
+      html += '</div></div>';
+
+      if(problems.length>0){
+        html += '<div style="margin-top:12px">';
+        html += '<div style="font-weight:700">Wykryte składniki / uwagi:</div>';
+        html += '<ul>';
+        problems.forEach(p=> html += '<li>'+p+'</li>');
+        html += '</ul>';
+        html += '</div>';
+      }
+
+      html += '<div style="margin-top:12px;display:flex;gap:10px">';
+      html += '<button onclick="showReadable()" style="padding:8px 12px;border-radius:8px;border:1px solid #eef2f7">Pokaż czytelny skład</button>';
+      html += '<button onclick="suggestRecipes()" class="scan-btn">Zobacz przepisy</button>';
+      html += '</div>';
+
+      result.innerHTML = html;
+    }
+
+    function showReadable(){
+      alert('Tu pokażemy rozbity, czytelny skład z wyodrębnionymi alergenami. (Mock makieta)');
+    }
+    function suggestRecipes(){
+      alert('Podpowiadamy przepisy z dostępnych składników. (Mock makieta)');
+    }
+
+    function editDiet(){
+      navigate('diety');
+    }
+    function saveDietSettings(){
+      alert('Ustawienia zapisane (mock).');
+      navigate('home');
+    }
+
+    // inicjalnie ustaw sekcję home
+    navigate('home');
+  </script>
+</body>
+</html>
